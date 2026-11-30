@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f1">
+  <title>写作练习室 · IELTS Academic 公开体验版</title>
+  <style>:root {
+  color-scheme: light; --ink:#1e302c; --muted:#576763; --teal:#12594d;
+  --forest:#183f36; --soft:#e8f0e9; --paper:#fffefa; --ground:#f5f6f1;
+  --line:#d9e1d9; --warm:#f0e6bc; --focus:#087d6b; --red:#a0342f;
+  font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  line-height:1.5; color:var(--ink); background:var(--ground);
+}
+*, *::before, *::after { box-sizing:border-box; }
+body { margin:0; min-width:300px; min-height:100vh; display:flex; flex-direction:column; }
+button, input, textarea, select { font:inherit; }
+button { cursor:pointer; color:inherit; }
+button:disabled { opacity:.5; cursor:default; }
+button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline:2px solid var(--focus); outline-offset:3px; }
+a { color:var(--teal); text-underline-offset:3px; }
+h1,h2,h3,p { margin:0; }
+[hidden] { display:none !important; }
+.site-header { background:var(--paper); border-bottom:1px solid var(--line); }
+.header-inner, .site-footer, #app { width:min(1220px, calc(100% - 64px)); margin-inline:auto; }
+.header-inner { height:66px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.brand { display:flex; align-items:center; gap:11px; border:0; padding:0; background:none; text-align:left; font-size:16px; font-weight:750; white-space:nowrap; }
+.brand small { display:block; color:var(--muted); font-size:10px; font-weight:650; letter-spacing:.09em; line-height:1.3; }
+.logo { display:grid; place-items:center; width:35px; height:35px; border-radius:9px; background:var(--forest); color:var(--warm); font:bold 23px Georgia,serif; }
+nav { display:flex; gap:6px; }
+.nav-button { border:0; background:transparent; padding:8px 13px; border-radius:7px; font-size:13px; color:var(--muted); white-space:nowrap; }
+.nav-button:hover, .nav-button[aria-current="page"] { background:var(--soft); color:var(--teal); }
+#app { flex:1; padding-top:28px; padding-bottom:36px; outline:none; }
+.site-footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px 20px; padding:15px 0 22px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
+.site-footer a { margin-inline-end:16px; }
+.hero { position:relative; display:grid; grid-template-columns:1.6fr 1fr; align-items:center; gap:24px; padding:32px clamp(22px,4vw,53px); color:#fffefa; background:var(--forest); border-radius:16px; overflow:hidden; }
+.hero h1 { font-size:clamp(27px,4vw,47px); line-height:1.15; margin:11px 0 13px; letter-spacing:-.035em; }
+.hero p { color:#d6e4dc; font-size:14px; }
+.eyebrow { font-size:11px; font-weight:700; letter-spacing:.14em; color:var(--teal); }
+.hero .eyebrow { color:var(--warm); }
+.hero-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:22px; }
+.hero-path { display:grid; gap:11px; padding-left:25px; border-left:1px solid #547367; }
+.hero-step { display:flex; gap:11px; align-items:center; font-weight:650; font-size:14px; }
+.hero-step b { display:grid; place-items:center; width:31px; height:29px; flex-shrink:0; border:1px solid #547367; border-radius:6px; font-size:11px; color:var(--warm); font-variant-numeric:tabular-nums; }
+.btn { display:inline-flex; justify-content:center; align-items:center; gap:7px; min-height:37px; border:1px solid transparent; border-radius:7px; padding:7px 13px; font-size:13px; font-weight:650; white-space:nowrap; background:var(--teal); color:#fff; }
+.btn:hover:not(:disabled) { background:#0f483e; }
+.btn.secondary { background:var(--paper); border-color:var(--line); color:var(--teal); }
+.btn.secondary:hover:not(:disabled) { background:var(--soft); border-color:#b4c9bd; }
+.btn.gold { background:var(--warm); color:#263b33; }
+.btn.gold:hover:not(:disabled) { background:#f9eed0; }
+.btn.on-dark { background:transparent; border-color:#7b988b; color:#f5f8f5; }
+.btn.on-dark:hover:not(:disabled) { background:#2c574a; }
+.btn.small { min-height:33px; padding:5px 10px; }
+.bank-head { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:12px; margin:27px 0 13px; }
+.bank-head h2, .section-title { font-size:24px; line-height:1.25; letter-spacing:-.03em; }
+.bank-head p { color:var(--muted); font-size:13px; }
+.filters { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.filter { border:1px solid var(--line); border-radius:20px; background:var(--paper); padding:5px 11px; color:var(--muted); font-size:12px; white-space:nowrap; }
+.filter[aria-pressed="true"] { background:var(--soft); border-color:#acc4b7; color:var(--teal); font-weight:700; }
+.bank { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.card, .panel, .list-row { background:var(--paper); border:1px solid var(--line); border-radius:11px; }
+.card { display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:15px 16px; }
+.card header { display:flex; align-items:center; justify-content:space-between; width:100%; gap:6px; }
+.card h3 { font-size:17px; line-height:1.35; }
+.tag { display:inline-flex; align-items:center; padding:3px 7px; border-radius:5px; background:var(--soft); color:var(--teal); font-size:11px; font-weight:700; white-space:nowrap; }
+.tag.task2 { background:#f3edda; color:#685522; }
+.subtle { font-size:12px; color:var(--muted); }
+.card p { font-size:13px; color:var(--muted); }
+.card-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; }
+.resume { margin-top:14px; display:flex; gap:12px; justify-content:space-between; align-items:center; background:#e9f2e9; border:1px solid #c5dacb; padding:12px 15px; border-radius:9px; font-size:13px; }
+.workbar { display:flex; align-items:center; gap:9px 13px; flex-wrap:wrap; margin-bottom:13px; }
+.workbar h1 { font-size:clamp(19px,2.5vw,26px); margin-right:auto; line-height:1.3; }
+.clock { font-size:17px; border:1px solid var(--line); padding:6px 10px; background:var(--paper); border-radius:7px; font-weight:730; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.clock.danger { background:#fff0ed; border-color:#e2bcb8; color:var(--red); }
+.task-tabs { margin-bottom:11px; display:flex; flex-wrap:wrap; gap:6px; }
+.workspace { display:grid; grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr); gap:14px; }
+.panel { overflow:hidden; min-width:0; }
+.panel-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; min-height:44px; padding:9px 14px; border-bottom:1px solid var(--line); background:#f1f5ef; }
+.panel-head h2 { font-size:14px; }
+.panel-body { padding:14px 16px; }
+.source-panel, .editor-panel { display:flex; flex-direction:column; height:clamp(420px, calc(100vh - 220px), 800px); }
+.scroll-source { flex:1; overflow:auto; }
+.english { font:16px/1.58 Georgia, "Times New Roman", serif; white-space:pre-wrap; overflow-wrap:anywhere; }
+.task-copy { margin-bottom:12px; }
+.restriction { margin-top:11px; font-size:13px; font-weight:670; }
+.model-note { margin-top:11px; color:var(--muted); font-size:12px; }
+.source-panel details { margin-top:13px; padding-top:8px; border-top:1px solid var(--line); }
+summary { cursor:pointer; font-size:13px; color:var(--teal); }
+.hint-box { border-left:3px solid #b9ccbd; padding-left:12px; }
+.hint-empty { background:#f2f5ef; border:1px dashed #ccd8cd; border-radius:8px; padding:17px; color:var(--muted); font-size:14px; }
+.editor { flex:1; width:100%; min-height:0; resize:none; background:#fff; border:0; padding:15px 17px; font:16px/1.57 Arial,"Microsoft YaHei",sans-serif; color:#192824; }
+.editor:focus-visible { outline-offset:-3px; }
+.editor-foot { display:flex; justify-content:space-between; gap:6px 13px; flex-wrap:wrap; padding:9px 14px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
+.editor-foot strong { color:var(--ink); }
+.result-heading { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+.result-heading h1 { font-size:clamp(20px,3vw,31px); margin-right:auto; }
+.stats { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.stat { min-width:88px; background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:8px 11px; }
+.stat strong { display:block; font-size:19px; color:var(--teal); line-height:1.15; font-variant-numeric:tabular-nums; }
+.result .panel-body { max-height:570px; overflow:auto; }
+.model-control { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+select, .input { border:1px solid #bfcfc3; border-radius:6px; background:#fff; color:var(--ink); padding:6px 8px; min-height:34px; font-size:13px; }
+.explain { margin-bottom:13px; font-size:13px; color:var(--muted); }
+.diff-list { display:grid; gap:0; margin-top:10px; font-size:13px; }
+.diff-row { display:grid; grid-template-columns:52px minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:baseline; padding:5px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.diff-row:first-child { color:var(--muted); font-weight:700; }
+.diff-row .wrong { color:var(--red); }
+.diff-row .right { color:var(--teal); }
+.history-list { display:grid; gap:9px; margin-top:14px; }
+.list-row { display:flex; align-items:center; gap:12px; justify-content:space-between; padding:12px 14px; }
+.list-row h3 { font-size:15px; }
+.list-actions { display:flex; gap:6px; }
+.empty { margin-top:16px; padding:20px; }
+dialog { color:var(--ink); width:min(540px, calc(100% - 28px)); max-height:calc(100% - 28px); border:1px solid var(--line); border-radius:13px; padding:20px; background:var(--paper); box-shadow:0 12px 50px #16392f26; }
+dialog::backdrop { background:#172e28aa; }
+dialog h2 { font-size:21px; margin-bottom:6px; }
+dialog .fields { display:grid; gap:11px; margin-top:13px; }
+dialog label.field { display:grid; gap:4px; font-size:13px; font-weight:650; }
+dialog textarea { min-height:150px; resize:vertical; }
+.choices { display:grid; gap:6px; padding:0; margin:0; border:0; }
+.choices legend { font-size:13px; font-weight:650; margin-bottom:4px; }
+.choice { display:flex; align-items:center; gap:7px; border:1px solid var(--line); padding:6px 9px; border-radius:7px; font-size:13px; }
+.choice:has(input:checked) { background:var(--soft); border-color:#aec6b8; }
+.choice small { color:var(--muted); }
+.dialog-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:7px; margin-top:15px; }
+.error { color:var(--red); font-size:13px; }
+.notice { position:fixed; z-index:2; inset:auto 22px 20px auto; border-radius:8px; padding:10px 15px; color:#fff; background:var(--forest); box-shadow:0 4px 16px #172e2826; font-size:13px; max-width:calc(100% - 44px); }
+.visual { margin:10px 0 0; }
+.visual.overflow { overflow:auto; }
+.visual-title { font-size:13px; font-weight:700; margin-bottom:6px; }
+.chart-canvas { display:block; width:100%; min-width:260px; height:220px; }
+.legend { display:flex; flex-wrap:wrap; align-items:center; gap:5px 12px; margin-block:6px; font-size:11px; color:var(--muted); }
+.legend span { display:inline-flex; align-items:center; gap:5px; }
+.legend i { width:9px; height:9px; display:inline-block; border-radius:2px; }
+.data-table { width:100%; border-collapse:collapse; text-align:right; font-size:12px; }
+.data-table td, .data-table th { padding:5px 6px; border:1px solid var(--line); }
+.data-table thead, .data-table th[scope="row"] { background:#eef3ed; }
+.data-table th:first-child { text-align:left; }
+.pie-set, .map-set { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px; }
+.pie-group { display:flex; align-items:center; flex-direction:column; font-size:12px; }
+.pie { width:110px; height:110px; border-radius:50%; margin:6px; }
+.pie-key { font-size:11px; line-height:1.65; }
+.pie-key span { display:flex; align-items:center; gap:5px; }
+.pie-key i { width:8px; height:8px; display:inline-block; border-radius:2px; }
+.process { list-style:none; padding:0; margin:0; display:grid; gap:15px; }
+.process li { position:relative; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:#f2f6ef; font-size:12px; }
+.process li+li::before { content:'↓'; position:absolute; top:-17px; left:14px; color:var(--teal); }
+.map-caption { margin:0 0 4px; font-weight:650; font-size:12px; }
+.map-grid { display:grid; gap:2px; background:#d7e3d8; border:2px solid #d7e3d8; }
+.map-cell { display:grid; place-items:center; text-align:center; min-height:39px; padding:2px; background:#eff5ec; font-size:10px; overflow-wrap:anywhere; }
+.map-cell.road { background:#e7e6df; }
+.map-cell.water { background:#d7e9ef; }
+@media (max-width:900px) { .bank { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:680px) {
+  .header-inner, .site-footer, #app { width:calc(100% - 28px); }
+  #app { padding-top:17px; }
+  .workspace, .hero { grid-template-columns:1fr; }
+  .hero { gap:15px; padding:19px; }
+  .hero-path { display:flex; flex-wrap:wrap; padding:10px 0 0; border-left:0; border-top:1px solid #547367; }
+  .hero-step { font-size:12px; gap:4px; }
+  .hero-step b { width:24px; height:22px; }
+  .source-panel { height:auto; max-height:52vh; }
+  .editor-panel { height:57vh; }
+  .workbar h1 { flex-basis:100%; order:-1; }
+  .panel-body { padding:11px 12px; }
+  .result .panel-body { max-height:52vh; }
+  .card { padding:11px; }
+  .list-actions { flex-wrap:wrap; justify-content:flex-end; }
+}
+@media (max-width:420px) { .bank { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <button class="brand" data-action="home" aria-label="写作练习室，返回题库"><span class="logo" aria-hidden="true">W</span><span>写作练习室 <small>IELTS Academic · 公开体验版</small></span></button>
+      <nav aria-label="主导航"><button class="nav-button" data-action="home" id="nav-home">题库</button><button class="nav-button" data-action="history" id="nav-history">练习记录</button></nav>
+    </div>
+  </header>
+  <main id="app" tabindex="-1"></main>
+  <footer class="site-footer"><span>公开体验版 · 原创练习题与范文 · 与 IELTS 主办方无关联</span><span><a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing" target="_blank" rel="noopener">考试格式</a><a href="https://ielts.org/cdn/ielts-guides/ielts-writing-band-descriptors.pdf" target="_blank" rel="noopener">官方评分标准</a></span></footer>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <script>const bank = [{"id":"t1-line-internet","task":1,"title":"三国互联网普及率","category":"折线图","prompt":"The line graph shows the percentage of households with internet access in three countries between 2000 and 2020.","visual":{"kind":"line","title":"Households with internet access, 2000–2020","labels":["2000","2005","2010","2015","2020"],"series":[{"name":"Country A","values":[20,35,55,75,90]},{"name":"Country B","values":[10,25,45,65,80]},{"name":"Country C","values":[5,15,30,50,70]}],"unit":"% of households","max":100},"models":[{"label":"示范答案","text":"The line graph compares the proportions of households that had access to the internet in three countries over a twenty-year period, from 2000 to 2020.\n\nOverall, internet access became considerably more widespread in all three countries. Country A had the highest percentage throughout, while Country C remained the lowest. However, the gap between these two countries was slightly wider at the end than at the beginning.\n\nIn 2000, one fifth of households in Country A were connected to the internet. This was double the figure for Country B, at 10%, and four times that for Country C, at just 5%. By 2010, the percentages had increased to 55%, 45% and 30%, respectively. Country A therefore continued to lead, although all three countries experienced substantial growth.\n\nThe upward trends continued during the following decade. Access in Country A reached 75% in 2015 before rising to 90% in 2020. Country B followed a similar pattern and finished at 80%. Meanwhile, Country C recorded a particularly large increase after 2010, adding 40 percentage points to reach 70% by the end of the period."}]},{"id":"t1-process-paper","task":1,"title":"废纸再生生产流程","category":"流程图","prompt":"The diagram illustrates a simplified industrial process for producing recycled paper from used paper.","visual":{"kind":"process","title":"Production of recycled paper","steps":[{"name":"Collection","detail":"Used paper is collected from homes and offices."},{"name":"Sorting","detail":"Unsuitable paper is removed."},{"name":"Pulping","detail":"Water is added and the paper is broken into pulp."},{"name":"Screening","detail":"Screens remove small objects, including staples and plastic."},{"name":"De-inking","detail":"Air and cleaning agents remove ink from the pulp."},{"name":"Pressing","detail":"Rollers form sheets and squeeze out excess water."},{"name":"Drying","detail":"Heated cylinders dry the sheets."},{"name":"Rolling and packing","detail":"Dry paper is wound into rolls and packaged."}]},"models":[{"label":"示范答案","text":"The diagram shows the main stages involved in manufacturing recycled paper from paper that has already been used.\n\nOverall, this is a linear process with eight stages, beginning with collection and ending with the packing of the finished rolls. The early stages prepare and clean the material, while the later ones turn it into dry paper ready for use.\n\nFirst, used paper is collected from homes and offices and taken for sorting, where unsuitable paper is removed. Water is then added to the remaining material, which is broken down to form pulp. This mixture passes through screens that remove small unwanted objects, such as staples and pieces of plastic. In the following stage, air and cleaning agents are used to separate ink from the pulp.\n\nOnce the pulp has been cleaned, it moves to the pressing stage. Rollers shape it into sheets and squeeze out excess water. These sheets then pass over heated cylinders, which dry them. Finally, the dry paper is wound into large rolls and packaged, completing the production process."}]},{"id":"t2-money-skills","task":2,"title":"理财课应列为必修吗","category":"教育","type":"同意或不同意","prompt":"Some people believe that secondary schools should make personal finance a compulsory subject for all students.\n\nTo what extent do you agree or disagree?","models":[{"label":"赞成","text":"Young people often have to make financial decisions as soon as they leave school. I agree that secondary schools should require all students to study personal finance, because it gives them practical knowledge that they may not learn at home and allows them to practise making decisions before any real money is at risk.\n\nA compulsory course would give students a common starting point. Some parents regularly discuss household bills and savings with their children, whereas others may have little time or feel uncomfortable talking about money. If schools cover the basics, every pupil can learn to make a simple budget, check the total cost of a loan and identify suspicious offers online. These skills are useful whether a student goes to university or starts working immediately. For instance, someone comparing two phone contracts might realise that the lower monthly payment comes with a longer commitment and a higher overall cost.\n\nA separate subject would also make room for tasks that require more than a brief explanation during a mathematics lesson. In one activity, students could be given a fixed monthly income and asked to pay for rent, food and transport while setting aside something for emergencies. If the cost of one item rose, they would then have to revise their plan and explain their choices. The timetable would need to accommodate the course, but a short programme in the final years of school could teach these essentials without taking up a full year.\n\nIn conclusion, schools should make personal finance compulsory because all students will eventually manage money of their own. A short practical course would give them a fair chance to do it with confidence."},{"label":"反对","text":"Secondary schools should help pupils understand money, but I disagree with making personal finance a separate compulsory subject. Basic financial skills can be taught within existing lessons, while students who need more detailed guidance could attend workshops before they leave school.\n\nOne reason is that financial literacy depends partly on concepts already taught in school. Mathematics teachers can use mobile phone contracts to illustrate percentages or ask students to calculate how much interest a small loan would cost. A social studies lesson can explore why households pay taxes and what public services those taxes support. Putting financial examples into existing subjects gives students several chances to use the same knowledge in different situations. It also leaves room in the timetable for subjects that schools may already struggle to provide, such as music or physical education.\n\nA single course for every teenager would also be hard to pitch at the right level. A pupil who plans to start an apprenticeship may soon need to understand payslips and rent deposits. Another who intends to continue studying might be more concerned about tuition fees and living costs. Schools could run short workshops on both topics and let pupils choose the ones that fit their plans. A guidance teacher could introduce the options and help students decide what to attend. The essentials, such as budgeting and checking interest rates, would still be covered for everyone in regular lessons.\n\nFor these reasons, I would integrate basic financial education into the existing curriculum and offer more focused sessions as pupils approach decisions that affect them directly. This would provide a useful foundation for all without requiring an additional subject."},{"label":"部分赞成","text":"Managing money is a life skill, and schools have a role in teaching it. I agree that all secondary school students should receive some instruction in personal finance, although I would only make a short core course compulsory. More advanced material should remain optional.\n\nThe core is important because students cannot be expected to learn everything they need from their families. A teenager may see adults paying for groceries but have little idea how they plan for less frequent costs such as repairs. A short course could ask pupils to draw up a household budget, set a savings target and compare the total cost of buying the same item in cash or on credit. These tasks would be relevant to almost everyone, and students could make mistakes and discuss them without facing any financial loss.\n\nI would give schools more flexibility beyond these topics. Some students may want to learn about investing, while others would benefit more from advice on renting a room or reading a payslip. Requiring everyone to cover this wider range could take time away from other valuable subjects. It could also mean teaching technical or local details years before they become relevant. A school could instead offer optional sessions in the final year and invite pupils to work through examples related to their next step, such as planning the monthly costs of attending college away from home.\n\nOverall, I support compulsory lessons in the basics of managing money. That common foundation would help pupils make everyday choices, and optional sessions would give them a chance to go into greater detail when they have a clear reason to do so."}]},{"id":"t2-food-waste","task":2,"title":"家庭食物浪费","category":"环境","type":"原因与解决方案","prompt":"Many households throw away food that could still be eaten.\n\nWhat are the main causes of this problem, and what measures could reduce it?","models":[{"label":"示范答案","text":"Households often discard food because they buy more than they can use and are unsure how long products remain suitable to eat. Retailers and local authorities can address these problems by helping consumers buy appropriate quantities and understand storage instructions.\n\nOne common cause is that shopping habits do not always match the way people actually eat. A shopper may buy a large packet of vegetables because it costs less per kilogram, then eat out several times and leave part of the packet unused. Promotions can make this more likely by encouraging customers to buy two items when they only need one. Another cause is confusion about date labels. Some people assume every printed date relates to safety, so they throw away dry products that have passed a quality date even if the label does not indicate that the food has become unsafe.\n\nSupermarkets could reduce waste by selling more produce loose and offering discounts on individual items. A small household could buy just enough potatoes for two meals at a reasonable price. Local authorities could also provide simple guidance on the difference between dates that concern safety and dates that concern quality. For example, an illustrated leaflet could explain which foods can be frozen before their use-by date and how to mark portions with the date they were frozen. Households can then make use of ingredients even if their dinner plans change. Schools and community centres could share the same guidance with people who rarely look for information online.\n\nIn conclusion, overbuying and uncertainty about storage both contribute to household food waste. Flexible pricing and clear advice could make it easier for people to buy what they need and use it in time."}]}];
+const metrics = (() => {
+  const wordPattern = /(?:(?:[A-Za-z]\.)+[A-Za-z](?![A-Za-z])|\p{N}+(?:[.,]\p{N}+)+|[\p{L}\p{M}\p{N}]+)(?:['’‘\-\u2010\u2011][\p{L}\p{M}\p{N}]+)*/gu;
+
+  function words(text) {
+    return (String(text == null ? '' : text).match(wordPattern) || []).length;
+  }
+
+  function canonical(text) {
+    return text.normalize('NFKC')
+      .replace(/[‘’]/gu, "'")
+      .replace(/[“”]/gu, '"')
+      .replace(/[\u2010\u2011]/gu, '-');
+  }
+
+  // Keep punctuation on adjacent words. Spacing and paragraph breaks do not
+  // affect accuracy, but capitalization and missing punctuation do.
+  function tokens(text) {
+    const source = String(text == null ? '' : text);
+    const found = Array.from(source.matchAll(wordPattern));
+    const result = [];
+    let previousEnd = 0;
+
+    for (const match of found) {
+      const gap = source.slice(previousEnd, match.index);
+      const trailing = result.length ? gap.match(/^\S*/u)[0] : '';
+      if (result.length) result[result.length - 1] += trailing;
+      const leading = gap.slice(trailing.length).replace(/\s/gu, '');
+      result.push(leading + match[0]);
+      previousEnd = match.index + match[0].length;
+    }
+
+    if (result.length) {
+      result[result.length - 1] += source.slice(previousEnd).replace(/\s/gu, '');
+    }
+    return result.map(text => ({ text, key: canonical(text) }));
+  }
+
+  function percent(count, total) {
+    return total > 0 ? Math.round(100 * count / total) : 0;
+  }
+
+  function compare(answer, reference) {
+    const actual = tokens(answer);
+    const expected = tokens(reference);
+    const width = expected.length + 1;
+    const cost = new Uint32Array((actual.length + 1) * width);
+
+    for (let column = 0; column < width; column++) cost[column] = column;
+    for (let row = 1; row <= actual.length; row++) {
+      const offset = row * width;
+      cost[offset] = row;
+      for (let column = 1; column < width; column++) {
+        const mismatch = Number(actual[row - 1].key !== expected[column - 1].key);
+        const position = offset + column;
+        cost[position] = Math.min(cost[position - width - 1] + mismatch,
+          cost[position - 1] + 1, cost[position - width] + 1);
+      }
+    }
+
+    const edits = [];
+    let matches = 0;
+    let row = actual.length;
+    let column = expected.length;
+    while (row > 0 || column > 0) {
+      const position = row * width + column;
+      const typed = actual[row - 1];
+      const target = expected[column - 1];
+      if (typed && target) {
+        const equal = typed.key === target.key;
+        if (cost[position] === cost[position - width - 1] + Number(!equal)) {
+          edits.push({ type: equal ? 'equal' : 'replace', actual: typed.text, expected: target.text });
+          if (equal) matches++;
+          row--;
+          column--;
+          continue;
+        }
+      }
+      if (target && cost[position] === cost[position - 1] + 1) {
+        edits.push({ type: 'missing', actual: '', expected: target.text });
+        column--;
+      } else {
+        edits.push({ type: 'extra', actual: typed.text, expected: '' });
+        row--;
+      }
+    }
+
+    return {
+      // Accuracy is the share of typed words that match. Coverage is the
+      // share of reference words typed correctly, so missing text is visible.
+      accuracy: percent(matches, actual.length),
+      coverage: percent(matches, expected.length),
+      edits: edits.reverse(),
+    };
+  }
+
+  function firstSentence(text) {
+    const paragraph = String(text == null ? '' : text).trim().split(/\r?\n\s*\r?\n/u, 1)[0];
+    for (const end of paragraph.matchAll(/[.!?]+["”’')\]]*(?=\s|$)/gu)) {
+      const sentence = paragraph.slice(0, end.index + end[0].length);
+      const abbreviation = /\b(?:Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr|vs|(?:[A-Za-z]\.)*[A-Za-z])\.$/iu;
+      if (!abbreviation.test(sentence.trim())) return sentence.trim();
+    }
+    return paragraph.trim();
+  }
+
+  function speed(answer, seconds) {
+    return Number.isFinite(seconds) && seconds >= 1
+      ? Math.round(words(answer) * 60 / seconds)
+      : 0;
+  }
+
+  return { words, compare, firstSentence, speed };
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = metrics;
+
+const chartColors = ['#1f6c60','#ad592a','#426fb1','#886590','#a68020','#5f7f37','#a74661','#596467'];
+
+function dataTable(visual) {
+  const table = create('table', {class:'data-table'});
+  const rows = visual.labels.map((label, index) => create('tr', {},
+    create('th', {scope:'row'}, label),
+    visual.series.map(series => create('td', {}, series.values[index]))));
+  table.append(create('thead', {}, create('tr', {},
+    create('th', {scope:'col'}, visual.labelTitle || 'Category'),
+    visual.series.map(series => create('th', {scope:'col'}, series.name)))), create('tbody', {}, rows));
+  return table;
+}
+
+function drawChart(canvas, visual) {
+  const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(dpr, dpr);
+  const left = 38, right = width - 19, top = 12, bottom = height - 49;
+  const peak = Math.max(1, ...visual.series.flatMap(series => series.values));
+  const magnitude = 10 ** Math.floor(Math.log10(peak / 4));
+  const step = [1, 2, 2.5, 5, 10].map(n => n * magnitude).find(n => n >= peak / 4);
+  const upper = Math.max(peak, visual.max || Math.ceil(peak / step) * step);
+  const intervals = Math.min(12, Math.ceil(upper / step));
+  const y = value => bottom - (value / upper) * (bottom - top);
+  const group = (right - left) / visual.labels.length;
+  const x = index => left + group * (index + .5);
+  ctx.font = '11px Segoe UI, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for (let index = 0; index <= intervals; index++) {
+    const value = upper * index / intervals;
+    const py = y(value);
+    ctx.strokeStyle = index === 0 ? '#788a80' : '#dce5dd';
+    ctx.beginPath(); ctx.moveTo(left, py); ctx.lineTo(right, py); ctx.stroke();
+    ctx.fillStyle = '#425950'; ctx.fillText(Number(value.toPrecision(3)), left - 6, py);
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  visual.labels.forEach((label, index) => {
+    const lines = [''];
+    for (const word of label.split(' ')) {
+      const proposed = `${lines.at(-1)} ${word}`.trim();
+      if (ctx.measureText(proposed).width > group - 4 && lines.at(-1)) lines.push(word);
+      else lines[lines.length - 1] = proposed;
+    }
+    ctx.fillStyle = '#425950';
+    lines.forEach((line, row) => ctx.fillText(line, x(index), bottom + 7 + 12 * row, Math.max(1, group - 4)));
+  });
+  visual.series.forEach((series, seriesIndex) => {
+    const color = chartColors[seriesIndex % chartColors.length];
+    ctx.strokeStyle = color; ctx.fillStyle = color;
+    if (visual.kind === 'bar') {
+      const bar = Math.min(32, group * .74 / visual.series.length);
+      series.values.forEach((value, index) => {
+        const bx = x(index) + (seriesIndex - visual.series.length / 2) * bar;
+        ctx.fillStyle = color; ctx.fillRect(bx + 1, y(value), Math.max(1, bar - 2), bottom - y(value));
+        if (bar >= 16 && value > 0) { ctx.fillStyle = '#1e302c'; ctx.fillText(value, bx + bar / 2, Math.max(0, y(value) - 13)); }
+      });
+    } else {
+      ctx.lineWidth = 2.25;
+      ctx.beginPath();
+      series.values.forEach((value, index) => index ? ctx.lineTo(x(index), y(value)) : ctx.moveTo(x(index), y(value)));
+      ctx.stroke();
+      series.values.forEach((value, index) => { ctx.beginPath(); ctx.arc(x(index), y(value), 3.1, 0, 2 * Math.PI); ctx.fill(); });
+    }
+  });
+}
+
+function chartVisual(visual) {
+  const frame = create('figure', {class:'visual', lang:'en'});
+  if (visual.title) frame.append(create('figcaption', {class:'visual-title'}, visual.title));
+  if (visual.unit) frame.append(create('p', {class:'subtle'}, visual.unit));
+  if (visual.kind === 'mixed') {
+    frame.append(...visual.parts.map(chartVisual));
+  } else if (visual.kind === 'table') {
+    frame.classList.add('overflow');
+    frame.append(dataTable(visual));
+  } else if (visual.kind === 'line' || visual.kind === 'bar') {
+    const canvas = create('canvas', {class:'chart-canvas',role:'img','aria-label':visual.title || 'Chart'});
+    const legend = create('div', {class:'legend'}, visual.series.map((series, i) => {
+      const swatch = create('i', {'aria-hidden':'true'});
+      swatch.style.background = chartColors[i % chartColors.length];
+      return create('span', {}, swatch, series.name);
+    }));
+    frame.append(canvas, legend, create('details', {}, create('summary', {}, 'Chart data'), dataTable(visual)));
+    const observer = new ResizeObserver(() => drawChart(canvas, visual));
+    observer.observe(canvas);
+    layoutObservers.push(observer);
+  } else if (visual.kind === 'pie') {
+    frame.append(create('div', {class:'pie-set'}, visual.series.map(series => {
+      const total = series.values.reduce((sum, n) => sum + n, 0);
+      let angle = 0;
+      const stops = [];
+      const legend = create('div', {class:'pie-key'});
+      series.values.forEach((value, i) => {
+        const end = angle + 100 * value / total;
+        const color = chartColors[i % chartColors.length];
+        stops.push(`${color} ${angle}% ${end}%`);
+        angle = end;
+        const swatch = create('i', {'aria-hidden':'true'}); swatch.style.background = color;
+        legend.append(create('span', {}, swatch, `${visual.labels[i]} ${value}%`));
+      });
+      const pie = create('div', {class:'pie','aria-hidden':'true'});
+      pie.style.background = `conic-gradient(${stops.join(',')})`;
+      return create('div', {class:'pie-group'}, create('strong', {}, series.name), pie, legend);
+    })));
+  } else if (visual.kind === 'process') {
+    frame.append(create('ol', {class:'process'}, visual.steps.map((step, index) =>
+      create('li', {}, create('strong', {}, `${index + 1}. ${step.name}`), step.detail ? create('div', {}, step.detail) : null))));
+  } else if (visual.kind === 'map') {
+    frame.append(create('p', {class:'map-caption'}, '↑ North'));
+    frame.append(create('div', {class:'map-set'}, visual.panels.map(panel => {
+      const grid = create('div', {class:'map-grid','aria-label':panel.label});
+      grid.style.gridTemplateColumns = `repeat(${panel.grid[0].length}, minmax(0, 1fr))`;
+      for (const cell of panel.grid.flat()) {
+        const variant = /road|path/i.test(cell) ? ' road' : /river|lake|pond/i.test(cell) ? ' water' : '';
+        grid.append(create('div', {class:`map-cell${variant}`}, cell || '–'));
+      }
+      return create('div', {}, create('p', {class:'map-caption'}, panel.label), grid);
+    })));
+  }
+  return frame;
+}
+
+'use strict';
+
+const app = document.querySelector('#app');
+const dialog = document.querySelector('#dialog');
+const notice = document.querySelector('#notice');
+const bankById = new Map(bank.map(question => [question.id, question]));
+const modes = {
+  copy: {label:'全文跟打',help:'左栏始终显示范文全文'},
+  first: {label:'首句提示',help:'左栏仅显示第一句'},
+  blank: {label:'无提示默写',help:'交卷前隐藏范文全文'},
+};
+const taskMinutes = {1:20, 2:40};
+const targetWords = {1:150, 2:250};
+const formatDate = new Intl.DateTimeFormat('zh-CN', {dateStyle:'medium',timeStyle:'short'});
+const layoutObservers = [];
+let storageFault = false;
+let noticeTimer;
+let view = 'home';
+let filter = 'all';
+let records = read('history', []);
+let active = read('draft', null);
+let review;
+let reviewIndex = 0;
+let reviewModel = 0;
+
+function read(name, fallback) {
+  try { return JSON.parse(localStorage.getItem(`ielts-writing-v1:${name}`)) ?? fallback; }
+  catch { storageFault = true; return fallback; }
+}
+
+function write(name, value) {
+  try { localStorage.setItem(`ielts-writing-v1:${name}`, JSON.stringify(value)); }
+  catch {
+    if (!storageFault) toast('浏览器无法保存本地记录。本次练习仍可继续。');
+    storageFault = true;
+  }
+}
+
+function create(tag, attrs = {}, ...children) {
+  const element = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) if (value != null) element.setAttribute(key, value);
+  for (const child of children.flat(Infinity)) if (child != null) {
+    element.append(child instanceof Node ? child : document.createTextNode(child));
+  }
+  return element;
+}
+
+function button(label, action, style = '', data = {}) {
+  return create('button', {class:`btn ${style}`,type:'button','data-action':action,
+    ...Object.fromEntries(Object.entries(data).map(([key,value]) => [`data-${key}`,value]))}, label);
+}
+
+function toast(message) {
+  clearTimeout(noticeTimer);
+  notice.textContent = message;
+  notice.hidden = false;
+  noticeTimer = setTimeout(() => { notice.hidden = true; }, 3800);
+}
+
+function secondsBetween(start, end = Date.now()) {
+  return Math.max(0,(end - start) / 1000);
+}
+
+function clockText(seconds) {
+  const whole = Math.max(0, Math.floor(seconds));
+  return `${String(Math.floor(whole / 60)).padStart(2,'0')}:${String(whole % 60).padStart(2,'0')}`;
+}
+
+function elapsed(session) {
+  if (session.kind === 'exam') return session.duration ?? secondsBetween(session.startedAt, Math.min(Date.now(), session.deadline));
+  return session.drillSeconds + (session.runningAt ? secondsBetween(session.runningAt) : 0);
+}
+
+function questionOf(session, index = session.index) {
+  return session.custom ?? bankById.get(session.ids[index]);
+}
+
+function answerOf(session, index = session.index) {
+  return session.answers[questionOf(session, index).id] || '';
+}
+
+function sessionQuestions(session) {
+  return session.custom ? [session.custom] : session.ids.map(id => bankById.get(id));
+}
+
+function allWords(session) {
+  return sessionQuestions(session).reduce((sum, q) => sum + metrics.words(session.answers[q.id] || ''),0);
+}
+
+function sessionName(session) {
+  if (session.ids.length === 2) return '60 分钟套练';
+  return questionOf(session).title;
+}
+
+function persistActive() {
+  if (!active || active.kind === 'exam') write('draft', active);
+  else write('draft', {...active, drillSeconds:elapsed(active), runningAt:0});
+}
+
+function pauseDrill() {
+  if (active?.kind === 'drill' && active.runningAt) {
+    active.drillSeconds = elapsed(active);
+    active.runningAt = 0;
+    persistActive();
+  }
+}
+
+function finish(reason, show) {
+  if (!active) return;
+  pauseDrill();
+  const record = {...active, duration:elapsed(active), doneAt:reason === 'time' ? active.deadline : Date.now(), reason};
+  records = [record, ...records];
+  write('history', records);
+  active = null;
+  persistActive();
+  if (show) openReview(record);
+}
+
+function visit(next) {
+  if (view === 'session' && next !== 'session') pauseDrill();
+  view = next;
+  render();
+  window.scrollTo(0,0);
+  app.focus({preventScroll:true});
+}
+
+function resume() {
+  if (!active) return;
+  if (active.kind === 'exam' && Date.now() >= active.deadline) { finish('time',true); return; }
+  if (active.kind === 'drill' && active.drillSeconds) active.runningAt = Date.now();
+  visit('session');
+  document.querySelector('#answer')?.focus({preventScroll:true});
+}
+
+function openReview(record) {
+  review = record;
+  reviewIndex = record.index;
+  reviewModel = record.modelIndex || 0;
+  visit('result');
+}
+
+function installSession(prepare) {
+  if (active && !window.confirm('已有一项未完成的练习。开始新练习会以「已暂存」保留原稿。继续吗？')) return;
+  if (active) finish('saved', false);
+  active = prepare();
+  persistActive();
+  resume();
+}
+
+function startExam(ids) {
+  const minutes = ids.reduce((sum,id) => sum + taskMinutes[bankById.get(id).task],0);
+  installSession(() => {
+    const now = Date.now();
+    return {kind:'exam',ids,index:0,answers:{},startedAt:now,deadline:now+minutes*60000};
+  });
+}
+
+function startDrill(question, modelIndex, mode) {
+  const custom = question.task ? null : question;
+  installSession(() => ({kind:'drill',ids:[question.id],custom,index:0,answers:{},modelIndex,mode,
+    startedAt:Date.now(),drillSeconds:0,runningAt:0}));
+}
+
+function labelTask(question) {
+  if (!question.task) return create('span', {class:'tag'}, '自选范文');
+  return create('span', {class:`tag task${question.task}`}, `Task ${question.task}`);
+}
+
+function renderHome() {
+  const steps = ['限时独立写作','读范文，练跟打','隐藏提示，练复写'];
+  const hero = create('section', {class:'hero'},
+    create('div', {}, create('p', {class:'eyebrow'}, 'IELTS ACADEMIC / WRITING'),
+      create('h1', {}, '雅思机考写作练习'),
+      create('p', {}, '用键盘写完整篇作文，再把范文里的表达敲熟。'),
+      create('div', {class:'hero-actions'}, button('60 分钟套练','mock','gold'), button('使用自己的范文','custom','on-dark'))),
+    create('div', {class:'hero-path'}, steps.map((step,i) => create('div', {class:'hero-step'},create('b',{},`0${i+1}`),step))));
+  const tags = [['all','全部'],['1','小作文'],['2','大作文']];
+  const filters = create('div',{class:'filters','aria-label':'筛选题库'},tags.map(([id,name]) =>
+    create('button',{class:'filter',type:'button','data-action':'filter','data-filter':id,'aria-pressed':String(filter === id)}, name)));
+  const shown = bank.filter(question => filter === 'all' || String(question.task) === filter);
+  const grid = create('section', {class:'bank','aria-label':'写作题库'}, shown.map(question => create('article',{class:'card'},
+    create('header',{},labelTask(question),create('span',{class:'subtle'},`${question.models.length} 篇范文`)),
+    create('h3',{},question.title), create('p',{},[question.category, question.type, `${taskMinutes[question.task]} 分钟`].filter(Boolean).join(' · ')),
+    create('div',{class:'card-actions'},button('限时写作','exam','small',{id:question.id}),button('范文练习','drill','secondary small',{id:question.id})))));
+  app.append(hero);
+  if (active) app.append(create('div',{class:'resume'},create('span',{},
+    `未完成 · ${sessionName(active)}${active.kind === 'exam' ? ' · 倒计时继续' : ' · 计时已暂停'}`),button('继续练习','resume','small')));
+  app.append(create('div',{class:'bank-head'},create('div',{},create('h2',{},'写作题库'),create('p',{},`${shown.length} 道题 · 原创练习`)),filters), grid);
+}
+
+function panel(title, tools, contents, classes = '') {
+  return create('section', {class:`panel ${classes}`},
+    create('header', {class:'panel-head'},create('h2',{},title), tools), contents);
+}
+
+function promptContent(question) {
+  const block = create('div', {lang:'en'}, create('p', {class:'english task-copy'}, question.prompt));
+  if (question.visual) {
+    block.append(create('p',{class:'english task-copy'},'Summarise the information by selecting and reporting the main features, and make comparisons where relevant.'),chartVisual(question.visual));
+  }
+  block.append(create('p',{class:'restriction'},`Write at least ${targetWords[question.task]} words.`));
+  return block;
+}
+
+function taskTabs(session, index, action) {
+  if (session.ids.length < 2) return null;
+  return create('div', {class:'task-tabs','aria-label':'选择写作任务'}, sessionQuestions(session).map((q,i) =>
+    create('button',{type:'button',class:'filter','data-action':action,'data-index':i,'aria-pressed':String(index === i)},`Task ${q.task} · ${q.title}`)));
+}
+
+function renderSession() {
+  if (!active) { view = 'home'; renderHome(); return; }
+  const session = active;
+  const question = questionOf(session);
+  const exam = session.kind === 'exam';
+  const selectedModel = exam ? null : question.models[session.modelIndex];
+  const back = button('暂存返回','home','secondary small');
+  back.title = exam ? '保存作答并返回题库，考试倒计时继续' : '保存作答并暂停计时';
+  const clock = create('span',{class:'clock',id:'session-clock','aria-label':exam?'剩余时间':'已用时间'});
+  const finishButton = button(exam?'交卷':'完成练习','finish','small');
+  finishButton.id = 'submit-practice';
+  app.append(create('div',{class:'workbar'},back,labelTask(question),create('h1',{},exam ? sessionName(session) : question.title),clock,finishButton));
+  const tabs = taskTabs(session,session.index,'active-task');
+  if (tabs) app.append(tabs);
+  const sourceBody = create('div',{class:'panel-body scroll-source',tabindex:'0'});
+  if (exam) sourceBody.append(promptContent(question));
+  else {
+    if (session.mode === 'blank') sourceBody.append(create('p',{class:'hint-empty'},'请在右侧从空白开始。提交后可以查看范文和文字对照。'));
+    else sourceBody.append(create('p', {class:`english${session.mode === 'first' ? ' hint-box' : ''}`,lang:'en'},
+      session.mode === 'first' ? metrics.firstSentence(selectedModel.text) : selectedModel.text));
+    if (question.task) sourceBody.append(create('details',{},create('summary',{},'查看题目'),promptContent(question)));
+  }
+  const source = panel(exam?'题目':modes[session.mode].label,
+    selectedModel && create('span',{class:'subtle'},session.mode === 'copy' ? selectedModel.label : ''),sourceBody,'source-panel');
+  const editor = create('textarea',{class:'editor',id:'answer','aria-label':'英文作答区',maxlength:'12000',
+    autocomplete:'off',autocapitalize:'off',autocorrect:'off',spellcheck:'false',lang:'en'});
+  editor.value = answerOf(session);
+  editor.placeholder = exam ? 'Type your answer here.' : 'Start typing here.';
+  editor.addEventListener('input',() => {
+    if (session !== active) return;
+    if (exam && Date.now() >= session.deadline) { finish('time',true); return; }
+    if (!exam && !session.runningAt && editor.value) session.runningAt = Date.now();
+    session.answers[question.id] = editor.value;
+    persistActive();
+    updateSessionDisplay();
+  });
+  if (!exam) for (const eventName of ['paste','drop']) editor.addEventListener(eventName,event => {
+    event.preventDefault(); toast('请用键盘输入这篇练习。');
+  });
+  const editorHead = exam ? `至少 ${targetWords[question.task]} 词` : '计时从第一次输入开始';
+  const editorPanel = panel('英文作答', create('span',{class:'subtle'},editorHead), editor,'editor-panel');
+  editorPanel.append(create('div',{class:'editor-foot'},create('span',{},'词数 ',create('strong',{id:'live-words'},'0')),
+    create('span',{},session.ids.length === 2?'全程平均 ':'平均速度 ',create('strong',{id:'live-speed'},'0'),' 词/分钟')));
+  app.append(create('div',{class:'workspace'},source,editorPanel));
+  updateSessionDisplay();
+}
+
+function updateSessionDisplay() {
+  const clock = document.querySelector('#session-clock');
+  if (!clock || !active) return;
+  const seconds = elapsed(active);
+  const remaining = Math.max(0, Math.ceil((active.deadline - Date.now()) / 1000));
+  clock.textContent = clockText(active.kind === 'exam' ? remaining : seconds);
+  clock.classList.toggle('danger', active.kind === 'exam' && remaining <= 120);
+  document.querySelector('#live-words').textContent = metrics.words(answerOf(active));
+  document.querySelector('#live-speed').textContent = seconds >= 1 ? metrics.speed(Object.values(active.answers).join(' '),seconds) : '–';
+  document.querySelector('#submit-practice').disabled = active.kind === 'drill' && !metrics.words(answerOf(active));
+}
+
+function stat(label,value) {
+  return create('div',{class:'stat'},create('strong',{},value),create('span',{class:'subtle'},label));
+}
+
+function selectField(label, name, entries, selected) {
+  const select = create('select',{name,'aria-label':label},entries.map(([value,text]) => create('option',{value},text)));
+  if (selected != null) select.value = selected;
+  return select;
+}
+
+function resultDiff(comparison) {
+  const errors = comparison.edits.filter(edit => edit.type !== 'equal');
+  if (!errors.length) return create('p',{class:'model-note'},'逐词核对一致。');
+  const names = {replace:'不同',missing:'缺少',extra:'多出'};
+  return create('details',{class:'model-note'},create('summary',{},`查看 ${errors.length} 处差异`),
+    create('div',{class:'diff-list'},create('div',{class:'diff-row'},create('span',{},'类型'),create('span',{},'你的输入'),create('span',{},'范文原文')),
+      errors.map(edit => create('div',{class:'diff-row'},create('span',{},names[edit.type]),
+        create('span',{class:'wrong',lang:'en'},edit.actual || '–'),create('span',{class:'right',lang:'en'},edit.expected || '–')))));
+}
+
+function renderResult() {
+  const session = review;
+  const question = questionOf(session, reviewIndex);
+  const exam = session.kind === 'exam';
+  const answer = answerOf(session, reviewIndex);
+  const model = question.models[reviewModel];
+  const comparison = exam || !answer.trim() ? null : metrics.compare(answer, model.text);
+  const title = session.reason === 'time' ? '时间到，已自动交卷' : session.reason === 'saved' ? '已暂存的作答' : exam ? '交卷完成' : '范文练习完成';
+  const retry = exam ? button('再做一遍','retry','secondary small') : button('换模式或再练','review-drill','secondary small');
+  app.append(create('div',{class:'result-heading'},create('h1',{},title),retry,button('返回题库','home','secondary small')));
+  const tabs = taskTabs(session, reviewIndex, 'review-task');
+  if (tabs) app.append(tabs);
+  app.append(create('div',{class:'stats'},stat('本题词数',metrics.words(answer)),stat('全程用时',clockText(session.duration)),
+    stat('平均速度 · 词/分钟',session.duration >= 1 ? Math.round(allWords(session)*60/session.duration) : '–'),
+    comparison && stat('已敲内容匹配率',`${comparison.accuracy}%`),comparison && stat('范文覆盖率',`${comparison.coverage}%`)));
+  const resultNote = exam
+    ? `${question.title} · ${metrics.words(answer) >= targetWords[question.task] ? '已达到' : '未达到'} ${targetWords[question.task]} 词要求`
+    : '匹配率比较你敲出的词与所选范文，覆盖率显示范文有多少词被准确写出。';
+  app.append(create('p',{class:'explain'},resultNote));
+  const own = create('div',{class:'panel-body'},create('p',{class:'english',lang:'en'},answer || '本题未输入内容。'),
+    comparison && resultDiff(comparison));
+  let variants;
+  if (exam && question.models.length > 1) {
+    variants = selectField('切换范文立场','result-model',question.models.map((m,i) => [i,m.label]),reviewModel);
+    variants.addEventListener('change',() => { reviewModel = Number(variants.value); render(); app.querySelector('[name="result-model"]')?.focus(); });
+  }
+  const training = exam ? button('用本篇练习','review-drill','small') : null;
+  const sample = create('div',{class:'panel-body'},create('p',{class:'english',lang:'en'},model.text),
+    create('p',{class:'model-note'},question.task ? `原创练习范文 · 目标水平 6.5–7 · ${metrics.words(model.text)} 词` : `${metrics.words(model.text)} 词`));
+  app.append(create('div',{class:'workspace result'},panel('你的作答',null,own),
+    panel(variants ? '范文' : model.label,create('div',{class:'model-control'},variants,training),sample)));
+}
+
+function renderHistory() {
+  app.append(create('h1',{class:'section-title'},'练习记录'));
+  if (!records.length) { app.append(create('p',{class:'panel empty'},'完成一次写作或范文练习后，这里会保留你的作答。')); return; }
+  app.append(create('div',{class:'history-list'},records.map((record,index) => {
+    const type = record.kind === 'exam' ? '限时写作' : modes[record.mode].label;
+    const info = [type,record.reason === 'saved' ? '已暂存' : null,`${allWords(record)} 词`,clockText(record.duration),formatDate.format(record.doneAt)].filter(Boolean).join(' · ');
+    return create('article',{class:'list-row'},create('div',{},create('h3',{},sessionName(record)),create('p',{class:'subtle'},info)),
+      create('div',{class:'list-actions'},button('查看作答','open-record','secondary small',{index})));
+  })));
+}
+
+function render() {
+  for (const observer of layoutObservers.splice(0)) observer.disconnect();
+  app.replaceChildren();
+  for (const name of ['home','history']) {
+    const nav = document.querySelector(`#nav-${name}`);
+    if (view === name) nav.setAttribute('aria-current','page'); else nav.removeAttribute('aria-current');
+  }
+  if (view === 'session') renderSession();
+  else if (view === 'result') renderResult();
+  else if (view === 'history') renderHistory();
+  else renderHome();
+}
+
+function choiceModes() {
+  return create('fieldset',{class:'choices'},create('legend',{},'练习模式'),
+    Object.entries(modes).map(([value,mode]) => create('label',{class:'choice'},
+      create('input',{type:'radio',name:'mode',value,checked:value === 'copy' ? '' : null}),
+      create('strong',{},mode.label),create('small',{},mode.help))));
+}
+
+function showDialog(title, caption, fields, confirmLabel, submit) {
+  const error = create('p',{class:'error',role:'alert'});
+  const form = create('form',{},create('h2',{id:'dialog-title'},title),create('p',{class:'subtle'},caption),
+    create('div',{class:'fields'},fields,error),create('div',{class:'dialog-actions'},
+      button('取消','close-dialog','secondary'),create('button',{class:'btn',type:'submit'},confirmLabel)));
+  form.addEventListener('submit',event => {
+    event.preventDefault();
+    const start = submit(new FormData(form), error);
+    if (start) { dialog.close(); start(); }
+  });
+  dialog.replaceChildren(form);
+  dialog.showModal();
+}
+
+function showDrill(question, modelIndex = 0) {
+  showDialog('选择范文练习',question.title,[create('label',{class:'field'},'范文',
+    selectField('范文','model',question.models.map((m,i) => [i,`${m.label} · ${metrics.words(m.text)} 词`]), modelIndex)),choiceModes()],
+  '开始练习', form => () => startDrill(question,Number(form.get('model')),form.get('mode')));
+}
+
+function showMock() {
+  const fields = [1,2].map(task => create('label',{class:'field'},`Task ${task} · ${task === 1 ? '小作文' : '大作文'}`,
+    selectField(`Task ${task} 题目`,`task${task}`,bank.filter(q => q.task === task).map(q => [q.id,`${q.title} · ${q.category}`]))));
+  showDialog('60 分钟套练','两题共享一个倒计时。建议小作文 20 分钟，大作文 40 分钟。',fields,'开始套练',
+    form => () => startExam([form.get('task1'),form.get('task2')]));
+}
+
+function showCustom() {
+  showDialog('使用自己的范文','粘贴一篇英文文章，选好模式后开始敲写。',[
+    create('label',{class:'field'},'名称（可选）',create('input',{class:'input',name:'title',maxlength:'60',placeholder:'自选范文'})),
+    create('label',{class:'field'},'英文范文',create('textarea',{class:'input',name:'text',required:'',maxlength:'8500',lang:'en',spellcheck:'false'})),choiceModes()],
+  '开始练习',(form,error) => {
+    const text = form.get('text').trim();
+    const count = metrics.words(text);
+    if (count < 1 || count > 1200) { error.textContent = '请粘贴 1–1200 词的英文范文。'; return null; }
+    const question = {id:'custom',task:0,title:form.get('title').trim() || '自选范文',models:[{label:'自选范文',text}]};
+    return () => startDrill(question,0,form.get('mode'));
+  });
+}
+
+document.addEventListener('click',event => {
+  const target = event.target.closest('[data-action]');
+  if (!target) return;
+  const {action,id,index,filter:which} = target.dataset;
+  switch (action) {
+    case 'home': visit('home'); break;
+    case 'history': visit('history'); break;
+    case 'filter': filter = which; render(); app.querySelector(`[data-filter="${filter}"]`)?.focus(); break;
+    case 'exam': startExam([id]); break;
+    case 'drill': showDrill(bankById.get(id)); break;
+    case 'mock': showMock(); break;
+    case 'custom': showCustom(); break;
+    case 'resume': resume(); break;
+    case 'close-dialog': dialog.close(); break;
+    case 'finish': finish(active.kind === 'exam' && Date.now() >= active.deadline ? 'time' : 'submitted',true); break;
+    case 'active-task': active.index = Number(index); persistActive(); render(); document.querySelector('#answer')?.focus(); break;
+    case 'review-task': reviewIndex = Number(index); reviewModel = 0; render(); break;
+    case 'review-drill': showDrill(questionOf(review,reviewIndex),reviewModel); break;
+    case 'retry': startExam(review.ids); break;
+    case 'open-record': openReview(records[Number(index)]); break;
+  }
+});
+
+function tick() {
+  if (active?.kind === 'exam' && Date.now() >= active.deadline) {
+    const show = view === 'session';
+    finish('time',show);
+    if (!show) { render(); toast('考试时间到，作答已存入练习记录。'); }
+  } else if (view === 'session') updateSessionDisplay();
+}
+
+window.addEventListener('pagehide',pauseDrill);
+window.addEventListener('pageshow',event => {
+  if (!event.persisted) return;
+  if (view === 'session' && active?.kind === 'drill' && active.drillSeconds) active.runningAt = Date.now();
+  tick();
+});
+render();
+if (storageFault) toast('浏览器无法读取本地练习记录。可以在本次窗口中继续练习。');
+tick();
+setInterval(tick,250);
+</script>
+</body>
+</html>
