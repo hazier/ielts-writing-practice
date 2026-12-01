@@ -86,6 +86,11 @@ nav { display:flex; gap:6px; }
 .model-note { margin-top:11px; color:var(--muted); font-size:12px; }
 .source-panel details { margin-top:13px; padding-top:8px; border-top:1px solid var(--line); }
 summary { cursor:pointer; font-size:13px; color:var(--teal); }
+.source-panel .drill-question { margin:0 0 14px; padding:0; border:1px solid var(--line); border-radius:8px; }
+.drill-question > summary { padding:8px 11px; border-radius:7px; background:#f1f5ef; font-weight:700; }
+.drill-question[open] > summary { border-bottom:1px solid var(--line); border-radius:7px 7px 0 0; }
+.drill-question-body { padding:10px 11px; }
+.reference-title { margin-bottom:6px; font-size:13px; color:var(--teal); }
 .hint-box { border-left:3px solid #b9ccbd; padding-left:12px; }
 .hint-empty { background:#f2f5ef; border:1px dashed #ccd8cd; border-radius:8px; padding:17px; color:var(--muted); font-size:14px; }
 .editor { flex:1; width:100%; min-height:0; resize:none; background:#fff; border:0; padding:15px 17px; font:16px/1.57 Arial,"Microsoft YaHei",sans-serif; color:#192824; }
@@ -691,10 +696,15 @@ function renderSession() {
   const sourceBody = create('div',{class:'panel-body scroll-source',tabindex:'0'});
   if (exam) sourceBody.append(promptContent(question));
   else {
+    if (question.task) sourceBody.append(create('details',{class:'drill-question',open:''},
+      create('summary',{},'写作题目'),create('div',{class:'drill-question-body'},promptContent(question))));
     if (session.mode === 'blank') sourceBody.append(create('p',{class:'hint-empty'},'请在右侧从空白开始。提交后可以查看范文和文字对照。'));
-    else sourceBody.append(create('p', {class:`english${session.mode === 'first' ? ' hint-box' : ''}`,lang:'en'},
-      session.mode === 'first' ? metrics.firstSentence(selectedModel.text) : selectedModel.text));
-    if (question.task) sourceBody.append(create('details',{},create('summary',{},'查看题目'),promptContent(question)));
+    else {
+      const first = session.mode === 'first';
+      if (question.task) sourceBody.append(create('h3',{class:'reference-title'},first?'范文首句':'范文全文'));
+      sourceBody.append(create('p', {class:`english drill-reference${first ? ' hint-box' : ''}`,lang:'en'},
+        first ? metrics.firstSentence(selectedModel.text) : selectedModel.text));
+    }
   }
   const source = panel(exam?'题目':modes[session.mode].label,
     selectedModel && create('span',{class:'subtle'},session.mode === 'copy' ? selectedModel.label : ''),sourceBody,'source-panel');
