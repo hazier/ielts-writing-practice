@@ -101,11 +101,21 @@ summary { cursor:pointer; font-size:13px; color:var(--teal); }
 .model-control { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 select, .input { border:1px solid #bfcfc3; border-radius:6px; background:#fff; color:var(--ink); padding:6px 8px; min-height:34px; font-size:13px; }
 .explain { margin-bottom:13px; font-size:13px; color:var(--muted); }
-.diff-list { display:grid; gap:0; margin-top:10px; font-size:13px; }
-.diff-row { display:grid; grid-template-columns:52px minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:baseline; padding:5px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
-.diff-row:first-child { color:var(--muted); font-weight:700; }
-.diff-row .wrong { color:var(--red); }
-.diff-row .right { color:var(--teal); }
+.review-options { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.review-options .explain { margin:0; }
+.diff-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 14px; padding:9px 12px; margin-bottom:12px; background:var(--paper); border:1px solid var(--line); border-radius:8px; }
+.diff-legend, .diff-nav { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:12px; }
+.diff-nav { font-variant-numeric:tabular-nums; }
+.diff-nav [role="status"] { min-width:56px; padding-inline:2px; color:var(--muted); }
+.diff-key, .diff-mark, .diff-gap { color:var(--diff-ink); background:var(--diff-fill); }
+[data-diff-type="replace"] { --diff-ink:#684b12; --diff-fill:#f7e8b8; --diff-line:#8e691d; }
+[data-diff-type="missing"] { --diff-ink:#155951; --diff-fill:#d3ece3; --diff-line:#297a70; }
+[data-diff-type="extra"] { --diff-ink:#802f2c; --diff-fill:#f8dfda; --diff-line:#ab4a44; }
+.diff-key { padding:3px 7px; border-bottom:2px solid var(--diff-line); border-radius:4px; }
+.diff-mark { border-radius:2px; text-decoration:underline; text-decoration-color:var(--diff-line); text-underline-offset:3px; }
+.diff-gap { margin-inline:3px; padding:1px 4px; border:1px dashed var(--diff-line); border-radius:4px; white-space:nowrap; font:600 .75rem/1.3 "Segoe UI", "Microsoft YaHei", sans-serif; vertical-align:1px; }
+.diff-current { outline:2px solid var(--diff-line); outline-offset:1px; }
+.diff-identical { margin-bottom:12px; color:var(--teal); font-size:13px; }
 .history-list { display:grid; gap:9px; margin-top:14px; }
 .list-row { display:flex; align-items:center; gap:12px; justify-content:space-between; padding:12px 14px; }
 .list-row h3 { font-size:15px; }
@@ -196,31 +206,50 @@ const metrics = (() => {
       .replace(/[\u2010\u2011]/gu, '-');
   }
 
-  // Keep punctuation on adjacent words. Spacing and paragraph breaks do not
-  // affect accuracy, but capitalization and missing punctuation do.
+  // Keep punctuation with adjacent words. Display strings omit spacing,
+  // while ranges point into the unchanged text for inline review.
   function tokens(text) {
     const source = String(text == null ? '' : text);
-    const found = Array.from(source.matchAll(wordPattern));
     const result = [];
     let previousEnd = 0;
 
-    for (const match of found) {
+    for (const match of source.matchAll(wordPattern)) {
       const gap = source.slice(previousEnd, match.index);
-      const trailing = result.length ? gap.match(/^\S*/u)[0] : '';
-      if (result.length) result[result.length - 1] += trailing;
-      const leading = gap.slice(trailing.length).replace(/\s/gu, '');
-      result.push(leading + match[0]);
+      const previous = result[result.length - 1];
+      const trailing = previous ? gap.match(/^\S*/u)[0] : '';
+      if (previous) {
+        previous.text += trailing;
+        previous.range[1] += trailing.length;
+      }
+      const leading = gap.slice(trailing.length).trimStart();
       previousEnd = match.index + match[0].length;
+      result.push({
+        text: leading.replace(/\s/gu, '') + match[0],
+        range: [match.index - leading.length, previousEnd],
+      });
     }
 
     if (result.length) {
-      result[result.length - 1] += source.slice(previousEnd).replace(/\s/gu, '');
+      const last = result[result.length - 1];
+      const trailing = source.slice(previousEnd).trimEnd();
+      last.text += trailing.replace(/\s/gu, '');
+      last.range[1] += trailing.length;
     }
-    return result.map(text => ({ text, key: canonical(text) }));
+    return result.map(token => ({ ...token, key: canonical(token.text) }));
   }
 
   function percent(count, total) {
     return total > 0 ? Math.round(100 * count / total) : 0;
+  }
+
+  function makeEdit(type, actual, expected) {
+    return {
+      type,
+      actual: actual ? actual.text : '',
+      expected: expected ? expected.text : '',
+      actualRange: actual ? actual.range : null,
+      expectedRange: expected ? expected.range : null,
+    };
   }
 
   function compare(answer, reference) {
@@ -228,16 +257,20 @@ const metrics = (() => {
     const expected = tokens(reference);
     const width = expected.length + 1;
     const cost = new Uint32Array((actual.length + 1) * width);
+    // Minimise the number of changes first. In a tie, keep more exact words
+    // aligned by preferring a missing/extra pair to two substitutions.
+    const gapCost = Math.min(actual.length, expected.length) + 1;
+    const replaceCost = gapCost + 1;
 
-    for (let column = 0; column < width; column++) cost[column] = column;
+    for (let column = 0; column < width; column++) cost[column] = column * gapCost;
     for (let row = 1; row <= actual.length; row++) {
       const offset = row * width;
-      cost[offset] = row;
+      cost[offset] = row * gapCost;
       for (let column = 1; column < width; column++) {
-        const mismatch = Number(actual[row - 1].key !== expected[column - 1].key);
+        const mismatch = actual[row - 1].key === expected[column - 1].key ? 0 : replaceCost;
         const position = offset + column;
         cost[position] = Math.min(cost[position - width - 1] + mismatch,
-          cost[position - 1] + 1, cost[position - width] + 1);
+          cost[position - 1] + gapCost, cost[position - width] + gapCost);
       }
     }
 
@@ -251,19 +284,19 @@ const metrics = (() => {
       const target = expected[column - 1];
       if (typed && target) {
         const equal = typed.key === target.key;
-        if (cost[position] === cost[position - width - 1] + Number(!equal)) {
-          edits.push({ type: equal ? 'equal' : 'replace', actual: typed.text, expected: target.text });
+        if (cost[position] === cost[position - width - 1] + (equal ? 0 : replaceCost)) {
+          edits.push(makeEdit(equal ? 'equal' : 'replace', typed, target));
           if (equal) matches++;
           row--;
           column--;
           continue;
         }
       }
-      if (target && cost[position] === cost[position - 1] + 1) {
-        edits.push({ type: 'missing', actual: '', expected: target.text });
+      if (target && cost[position] === cost[position - 1] + gapCost) {
+        edits.push(makeEdit('missing', null, target));
         column--;
       } else {
-        edits.push({ type: 'extra', actual: typed.text, expected: '' });
+        edits.push(makeEdit('extra', typed, null));
         row--;
       }
     }
@@ -451,6 +484,8 @@ let active = read('draft', null);
 let review;
 let reviewIndex = 0;
 let reviewModel = 0;
+let showExamDiff = false;
+let activeDiff = 0;
 
 function read(name, fallback) {
   try { return JSON.parse(localStorage.getItem(`ielts-writing-v1:${name}`)) ?? fallback; }
@@ -468,7 +503,7 @@ function write(name, value) {
 function create(tag, attrs = {}, ...children) {
   const element = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs)) if (value != null) element.setAttribute(key, value);
-  for (const child of children.flat(Infinity)) if (child != null) {
+  for (const child of children.flat(Infinity)) if (child != null && typeof child !== 'boolean') {
     element.append(child instanceof Node ? child : document.createTextNode(child));
   }
   return element;
@@ -565,6 +600,8 @@ function openReview(record) {
   review = record;
   reviewIndex = record.index;
   reviewModel = record.modelIndex || 0;
+  showExamDiff = false;
+  activeDiff = 0;
   visit('result');
 }
 
@@ -706,14 +743,73 @@ function selectField(label, name, entries, selected) {
   return select;
 }
 
-function resultDiff(comparison) {
-  const errors = comparison.edits.filter(edit => edit.type !== 'equal');
-  if (!errors.length) return create('p',{class:'model-note'},'逐词核对一致。');
-  const names = {replace:'不同',missing:'缺少',extra:'多出'};
-  return create('details',{class:'model-note'},create('summary',{},`查看 ${errors.length} 处差异`),
-    create('div',{class:'diff-list'},create('div',{class:'diff-row'},create('span',{},'类型'),create('span',{},'你的输入'),create('span',{},'范文原文')),
-      errors.map(edit => create('div',{class:'diff-row'},create('span',{},names[edit.type]),
-        create('span',{class:'wrong',lang:'en'},edit.actual || '–'),create('span',{class:'right',lang:'en'},edit.expected || '–')))));
+function groupChanges(edits) {
+  const changes = [];
+  let previousType;
+  const cursor = {actual:0,expected:0};
+  for (const edit of edits) {
+    const ranges = {actual:edit.actualRange,expected:edit.expectedRange};
+    if (edit.type !== 'equal') {
+      if (edit.type !== previousType) changes.push({type:edit.type,count:0,actual:[cursor.actual,cursor.actual],expected:[cursor.expected,cursor.expected]});
+      const change = changes.at(-1);
+      for (const side of ['actual','expected']) if (ranges[side]) {
+        if (!change.count) change[side][0] = ranges[side][0];
+        change[side][1] = ranges[side][1];
+      }
+      change.count++;
+    }
+    for (const side of ['actual','expected']) if (ranges[side]) cursor[side] = ranges[side][1];
+    previousType = edit.type;
+  }
+  return changes;
+}
+
+function markedEssay(source, changes, side, names) {
+  const text = create('p',{class:'english',lang:'en'});
+  let cursor = 0;
+  changes.forEach((change,index) => {
+    const [start,end] = change[side];
+    const gap = start === end;
+    const title = names[change.type];
+    text.append(document.createTextNode(source.slice(cursor,start)),create(gap?'span':'mark',{
+      class:`diff-${gap?'gap':'mark'}`,'data-diff-type':change.type,'data-diff-index':index,title,
+      lang:gap?'zh-CN':null,
+    },gap?`${title} ${change.count} 词`:source.slice(start,end)));
+    cursor = end;
+  });
+  text.append(document.createTextNode(source.slice(cursor)));
+  return text;
+}
+
+function diffTools(changes, names) {
+  const count = changes.length;
+  if (!count) return create('p',{class:'diff-identical'},'两篇文字逐词一致。');
+  const previous = button('上一处','prev-diff','secondary small');
+  const next = button('下一处','next-diff','secondary small');
+  const locate = button('定位','locate-diff','secondary small');
+  return create('div',{class:'diff-toolbar',id:'diff-tools','data-count':count},
+    create('div',{class:'diff-legend','aria-label':'差异图例'},Object.entries(names).map(([type,name]) =>
+      create('span',{class:'diff-key','data-diff-type':type},name))),
+    create('div',{class:'diff-nav','aria-label':'定位差异'},
+      create('span',{id:'diff-position',role:'status'}),locate,previous,next));
+}
+
+function focusDiff(delta = 0, scroll = false) {
+  const tools = document.querySelector('#diff-tools');
+  if (!tools) return;
+  const count = Number(tools.dataset.count);
+  activeDiff = Math.min(count-1,Math.max(0,activeDiff+delta));
+  tools.querySelector('#diff-position').textContent = `${activeDiff+1} / ${count} 处`;
+  tools.querySelector('[data-action="prev-diff"]').disabled = activeDiff === 0;
+  tools.querySelector('[data-action="next-diff"]').disabled = activeDiff === count-1;
+  for (const marker of app.querySelectorAll('[data-diff-index]')) {
+    const selected = Number(marker.dataset.diffIndex) === activeDiff;
+    marker.classList.toggle('diff-current',selected);
+    if (selected && scroll) {
+      const scroller = marker.closest('.panel-body');
+      scroller.scrollTop += marker.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientHeight/3;
+    }
+  }
 }
 
 function renderResult() {
@@ -722,7 +818,11 @@ function renderResult() {
   const exam = session.kind === 'exam';
   const answer = answerOf(session, reviewIndex);
   const model = question.models[reviewModel];
-  const comparison = exam || !answer.trim() ? null : metrics.compare(answer, model.text);
+  const comparison = (!exam || showExamDiff) && answer.trim() ? metrics.compare(answer, model.text) : null;
+  const changes = comparison ? groupChanges(comparison.edits) : [];
+  const names = exam
+    ? {replace:'两处表达不同',missing:'范文独有',extra:'作答独有'}
+    : {replace:'词或标点不同',missing:'少写',extra:'多写'};
   const title = session.reason === 'time' ? '时间到，已自动交卷' : session.reason === 'saved' ? '已暂存的作答' : exam ? '交卷完成' : '范文练习完成';
   const retry = exam ? button('再做一遍','retry','secondary small') : button('换模式或再练','review-drill','secondary small');
   app.append(create('div',{class:'result-heading'},create('h1',{},title),retry,button('返回题库','home','secondary small')));
@@ -730,23 +830,32 @@ function renderResult() {
   if (tabs) app.append(tabs);
   app.append(create('div',{class:'stats'},stat('本题词数',metrics.words(answer)),stat('全程用时',clockText(session.duration)),
     stat('平均速度 · 词/分钟',session.duration >= 1 ? Math.round(allWords(session)*60/session.duration) : '–'),
-    comparison && stat('已敲内容匹配率',`${comparison.accuracy}%`),comparison && stat('范文覆盖率',`${comparison.coverage}%`)));
+    comparison && !exam && stat('已敲内容匹配率',`${comparison.accuracy}%`),comparison && !exam && stat('范文覆盖率',`${comparison.coverage}%`)));
   const resultNote = exam
     ? `${question.title} · ${metrics.words(answer) >= targetWords[question.task] ? '已达到' : '未达到'} ${targetWords[question.task]} 词要求`
-    : '匹配率比较你敲出的词与所选范文，覆盖率显示范文有多少词被准确写出。';
-  app.append(create('p',{class:'explain'},resultNote));
-  const own = create('div',{class:'panel-body'},create('p',{class:'english',lang:'en'},answer || '本题未输入内容。'),
-    comparison && resultDiff(comparison));
+    : '逐词比较用词、大小写和标点。';
+  const toggle = exam && answer.trim() && button(showExamDiff?'隐藏文字对照':'标出文字差异','toggle-exam-diff','secondary small');
+  if (toggle) toggle.setAttribute('aria-pressed',String(showExamDiff));
+  app.append(create('div',{class:'review-options'},create('p',{class:'explain'},resultNote),toggle));
+  if (comparison) {
+    if (exam) app.append(create('p',{class:'explain'},'独立写作可以用自己的表达。下方仅对照与所选范文的文字差异。'));
+    app.append(diffTools(changes,names));
+  }
+  const own = create('div',{class:'panel-body',tabindex:'0'},
+    changes.length ? markedEssay(answer,changes,'actual',names) : create('p',{class:'english',lang:'en'},answer || '本题未输入内容。'));
   let variants;
   if (exam && question.models.length > 1) {
     variants = selectField('切换范文立场','result-model',question.models.map((m,i) => [i,m.label]),reviewModel);
-    variants.addEventListener('change',() => { reviewModel = Number(variants.value); render(); app.querySelector('[name="result-model"]')?.focus(); });
+    variants.addEventListener('change',() => { reviewModel = Number(variants.value); activeDiff = 0; render(); app.querySelector('[name="result-model"]')?.focus(); });
   }
   const training = exam ? button('用本篇练习','review-drill','small') : null;
-  const sample = create('div',{class:'panel-body'},create('p',{class:'english',lang:'en'},model.text),
+  const sample = create('div',{class:'panel-body',tabindex:'0'},
+    changes.length ? markedEssay(model.text,changes,'expected',names) : create('p',{class:'english',lang:'en'},model.text),
     create('p',{class:'model-note'},question.task ? `原创练习范文 · 目标水平 6.5–7 · ${metrics.words(model.text)} 词` : `${metrics.words(model.text)} 词`));
   app.append(create('div',{class:'workspace result'},panel('你的作答',null,own),
     panel(variants ? '范文' : model.label,create('div',{class:'model-control'},variants,training),sample)));
+  focusDiff();
+  if (changes.length) requestAnimationFrame(() => focusDiff(0,true));
 }
 
 function renderHistory() {
@@ -836,7 +945,11 @@ document.addEventListener('click',event => {
     case 'close-dialog': dialog.close(); break;
     case 'finish': finish(active.kind === 'exam' && Date.now() >= active.deadline ? 'time' : 'submitted',true); break;
     case 'active-task': active.index = Number(index); persistActive(); render(); document.querySelector('#answer')?.focus(); break;
-    case 'review-task': reviewIndex = Number(index); reviewModel = 0; render(); break;
+    case 'review-task': reviewIndex = Number(index); reviewModel = 0; activeDiff = 0; render(); break;
+    case 'toggle-exam-diff': showExamDiff = !showExamDiff; activeDiff = 0; render(); app.querySelector('[data-action="toggle-exam-diff"]')?.focus(); break;
+    case 'prev-diff': focusDiff(-1,true); break;
+    case 'next-diff': focusDiff(1,true); break;
+    case 'locate-diff': focusDiff(0,true); break;
     case 'review-drill': showDrill(questionOf(review,reviewIndex),reviewModel); break;
     case 'retry': startExam(review.ids); break;
     case 'open-record': openReview(records[Number(index)]); break;
