@@ -86,10 +86,11 @@ nav { display:flex; gap:6px; }
 .model-note { margin-top:11px; color:var(--muted); font-size:12px; }
 .source-panel details { margin-top:13px; padding-top:8px; border-top:1px solid var(--line); }
 summary { cursor:pointer; font-size:13px; color:var(--teal); }
-.source-panel .drill-question { margin:0 0 14px; padding:0; border:1px solid var(--line); border-radius:8px; }
-.drill-question > summary { padding:8px 11px; border-radius:7px; background:#f1f5ef; font-weight:700; }
-.drill-question[open] > summary { border-bottom:1px solid var(--line); border-radius:7px 7px 0 0; }
-.drill-question-body { padding:10px 11px; }
+.source-panel .question-box, .question-box { margin:0 0 14px; padding:0; border:1px solid var(--line); border-radius:8px; background:var(--paper); }
+.question-box > summary { padding:8px 11px; border-radius:7px; background:#f1f5ef; font-weight:700; }
+.question-box[open] > summary { border-bottom:1px solid var(--line); border-radius:7px 7px 0 0; }
+.question-body { padding:10px 11px; }
+.review-question .question-body { max-width:860px; }
 .reference-title { margin-bottom:6px; font-size:13px; color:var(--teal); }
 .hint-box { border-left:3px solid #b9ccbd; padding-left:12px; }
 .hint-empty { background:#f2f5ef; border:1px dashed #ccd8cd; border-radius:8px; padding:17px; color:var(--muted); font-size:14px; }
@@ -122,9 +123,13 @@ select, .input { border:1px solid #bfcfc3; border-radius:6px; background:#fff; c
 .diff-current { outline:2px solid var(--diff-line); outline-offset:1px; }
 .diff-identical { margin-bottom:12px; color:var(--teal); font-size:13px; }
 .history-list { display:grid; gap:9px; margin-top:14px; }
-.list-row { display:flex; align-items:center; gap:12px; justify-content:space-between; padding:12px 14px; }
+.list-row { padding:12px 14px; }
 .list-row h3 { font-size:15px; }
-.list-actions { display:flex; gap:6px; }
+.history-row-head { display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; justify-content:space-between; }
+.history-prompts { display:grid; gap:8px; margin-top:10px; }
+.history-prompt { border-left:3px solid #b9ccbd; padding-left:10px; }
+.history-prompt-label { margin-bottom:3px; font-size:12px; font-weight:700; color:var(--teal); }
+.history-prompt .english { font-size:.9375rem; }
 .empty { margin-top:16px; padding:20px; }
 dialog { color:var(--ink); width:min(540px, calc(100% - 28px)); max-height:calc(100% - 28px); border:1px solid var(--line); border-radius:13px; padding:20px; background:var(--paper); box-shadow:0 12px 50px #16392f26; }
 dialog::backdrop { background:#172e28aa; }
@@ -132,6 +137,7 @@ dialog h2 { font-size:21px; margin-bottom:6px; }
 dialog .fields { display:grid; gap:11px; margin-top:13px; }
 dialog label.field { display:grid; gap:4px; font-size:13px; font-weight:650; }
 dialog textarea { min-height:150px; resize:vertical; }
+dialog .custom-prompt { min-height:68px; }
 .choices { display:grid; gap:6px; padding:0; margin:0; border:0; }
 .choices legend { font-size:13px; font-weight:650; margin-bottom:4px; }
 .choice { display:flex; align-items:center; gap:7px; border:1px solid var(--line); padding:6px 9px; border-radius:7px; font-size:13px; }
@@ -180,7 +186,6 @@ dialog textarea { min-height:150px; resize:vertical; }
   .panel-body { padding:11px 12px; }
   .result .panel-body { max-height:52vh; }
   .card { padding:11px; }
-  .list-actions { flex-wrap:wrap; justify-content:flex-end; }
 }
 @media (max-width:420px) { .bank { grid-template-columns:1fr; } }
 </style>
@@ -491,6 +496,7 @@ let reviewIndex = 0;
 let reviewModel = 0;
 let showExamDiff = false;
 let activeDiff = 0;
+let reviewPromptOpen = true;
 
 function read(name, fallback) {
   try { return JSON.parse(localStorage.getItem(`ielts-writing-v1:${name}`)) ?? fallback; }
@@ -607,6 +613,7 @@ function openReview(record) {
   reviewModel = record.modelIndex || 0;
   showExamDiff = false;
   activeDiff = 0;
+  reviewPromptOpen = true;
   visit('result');
 }
 
@@ -669,8 +676,13 @@ function promptContent(question) {
   if (question.visual) {
     block.append(create('p',{class:'english task-copy'},'Summarise the information by selecting and reporting the main features, and make comparisons where relevant.'),chartVisual(question.visual));
   }
-  block.append(create('p',{class:'restriction'},`Write at least ${targetWords[question.task]} words.`));
+  if (question.task) block.append(create('p',{class:'restriction'},`Write at least ${targetWords[question.task]} words.`));
   return block;
+}
+
+function questionDetails(question, variant, caption = '写作题目', open = true) {
+  return create('details',{class:`question-box ${variant}`,open:open?'':null},
+    create('summary',{},caption),create('div',{class:'question-body'},promptContent(question)));
 }
 
 function taskTabs(session, index, action) {
@@ -696,12 +708,11 @@ function renderSession() {
   const sourceBody = create('div',{class:'panel-body scroll-source',tabindex:'0'});
   if (exam) sourceBody.append(promptContent(question));
   else {
-    if (question.task) sourceBody.append(create('details',{class:'drill-question',open:''},
-      create('summary',{},'写作题目'),create('div',{class:'drill-question-body'},promptContent(question))));
+    if (question.prompt) sourceBody.append(questionDetails(question,'drill-question'));
     if (session.mode === 'blank') sourceBody.append(create('p',{class:'hint-empty'},'请在右侧从空白开始。提交后可以查看范文和文字对照。'));
     else {
       const first = session.mode === 'first';
-      if (question.task) sourceBody.append(create('h3',{class:'reference-title'},first?'范文首句':'范文全文'));
+      if (question.prompt) sourceBody.append(create('h3',{class:'reference-title'},first?'范文首句':'范文全文'));
       sourceBody.append(create('p', {class:`english drill-reference${first ? ' hint-box' : ''}`,lang:'en'},
         first ? metrics.firstSentence(selectedModel.text) : selectedModel.text));
     }
@@ -838,6 +849,11 @@ function renderResult() {
   app.append(create('div',{class:'result-heading'},create('h1',{},title),retry,button('返回题库','home','secondary small')));
   const tabs = taskTabs(session, reviewIndex, 'review-task');
   if (tabs) app.append(tabs);
+  if (question.prompt) {
+    const details = questionDetails(question,'review-question',`写作题目 · ${question.title}`,reviewPromptOpen);
+    details.addEventListener('toggle',() => { if (details.isConnected) reviewPromptOpen = details.open; });
+    app.append(details);
+  } else if (!question.task) app.append(create('p',{class:'explain'},'该自选范文未填写题目。'));
   app.append(create('div',{class:'stats'},stat('本题词数',metrics.words(answer)),stat('全程用时',clockText(session.duration)),
     stat('平均速度 · 词/分钟',session.duration >= 1 ? Math.round(allWords(session)*60/session.duration) : '–'),
     comparison && !exam && stat('已敲内容匹配率',`${comparison.accuracy}%`),comparison && !exam && stat('范文覆盖率',`${comparison.coverage}%`)));
@@ -874,8 +890,14 @@ function renderHistory() {
   app.append(create('div',{class:'history-list'},records.map((record,index) => {
     const type = record.kind === 'exam' ? '限时写作' : modes[record.mode].label;
     const info = [type,record.reason === 'saved' ? '已暂存' : null,`${allWords(record)} 词`,clockText(record.duration),formatDate.format(record.doneAt)].filter(Boolean).join(' · ');
-    return create('article',{class:'list-row'},create('div',{},create('h3',{},sessionName(record)),create('p',{class:'subtle'},info)),
-      create('div',{class:'list-actions'},button('查看作答','open-record','secondary small',{index})));
+    const questions = sessionQuestions(record).filter(question => question.prompt);
+    const prompts = questions.map(question => create('div',{class:'history-prompt'},
+      create('p',{class:'history-prompt-label'},record.ids.length === 2 ? `Task ${question.task} · ${question.title}` : '写作题目'),
+      create('p',{class:'english',lang:'en'},question.prompt)));
+    return create('article',{class:'list-row'},create('header',{class:'history-row-head'},
+      create('div',{},create('h3',{},sessionName(record)),create('p',{class:'subtle'},info)),
+      button(questions.length?'查看题目和作答':'查看作答','open-record','secondary small',{index})),
+      prompts.length ? create('div',{class:'history-prompts'},prompts) : create('p',{class:'subtle'},'该自选范文未填写题目。'));
   })));
 }
 
@@ -929,12 +951,13 @@ function showMock() {
 function showCustom() {
   showDialog('使用自己的范文','粘贴一篇英文文章，选好模式后开始敲写。',[
     create('label',{class:'field'},'名称（可选）',create('input',{class:'input',name:'title',maxlength:'60',placeholder:'自选范文'})),
+    create('label',{class:'field'},'写作题目（可选）',create('textarea',{class:'input custom-prompt',name:'prompt',maxlength:'2000',rows:'3',lang:'en',spellcheck:'false'})),
     create('label',{class:'field'},'英文范文',create('textarea',{class:'input',name:'text',required:'',maxlength:'8500',lang:'en',spellcheck:'false'})),choiceModes()],
   '开始练习',(form,error) => {
     const text = form.get('text').trim();
     const count = metrics.words(text);
     if (count < 1 || count > 1200) { error.textContent = '请粘贴 1–1200 词的英文范文。'; return null; }
-    const question = {id:'custom',task:0,title:form.get('title').trim() || '自选范文',models:[{label:'自选范文',text}]};
+    const question = {id:'custom',task:0,title:form.get('title').trim() || '自选范文',prompt:form.get('prompt').trim(),models:[{label:'自选范文',text}]};
     return () => startDrill(question,0,form.get('mode'));
   });
 }
